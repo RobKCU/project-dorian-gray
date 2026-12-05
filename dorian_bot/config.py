@@ -27,7 +27,12 @@ CHROME_HISTORY_SOURCE = Path(
 )
 
 # --- Image generation -------------------------------------------------------
-IMAGE_MODEL = os.environ.get("DORIAN_IMAGE_MODEL", "gpt-image-1.5")
+IMAGE_MODEL = os.environ.get("DORIAN_IMAGE_MODEL", "gpt-image-2.6-sunburst")
+# Tried in order if the model above is refused as retired or unknown, so a
+# model shutdown doesn't silently stop the bot (as gpt-image-1.5's did on 2026-12-01).
+IMAGE_MODEL_FALLBACKS = [
+    m.strip() for m in os.environ.get("DORIAN_IMAGE_MODEL_FALLBACKS", "gpt-image-2.6-flare").split(",") if m.strip()
+]
 IMAGE_QUALITY = os.environ.get("DORIAN_IMAGE_QUALITY", "medium")
 IMAGE_SIZE = os.environ.get("DORIAN_IMAGE_SIZE", "1024x1536")  # portrait, 2:3
 # Each day's image is saved as a JPEG and the next day edits that JPEG.

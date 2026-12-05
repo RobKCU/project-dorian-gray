@@ -125,21 +125,23 @@ def absorb(state: Dict, through: date, dry: bool, mock: bool) -> int:
         log(f"Previous frame missing: {prev}")
         return 1
     out = frame_path(n)
+    model_used = None
     if not moves:
         resave(prev, out)
     else:
         raw = CHAIN_DIR / f"day_{n:04d}_raw.png"
         if mock:
             mock_edit(prev, moves, raw)
+            model_used = "mock"
         else:
-            openai_edit(prev, prompt, raw)
+            model_used = openai_edit(prev, prompt, raw)
         to_chain_jpeg(raw, out)
 
     record = {
         "day": n, "dates": [d.isoformat() for d in dates], "entries": entries_total,
         "category_counts": counts_total, "pole_scores": scores, "modifiers": mods,
         "weather_before": state["weather"], "salience": salience(scores, state["weather"]) if scores else {},
-        "moves": moves, "prompt": prompt, "caption": caption, "mock": mock,
+        "moves": moves, "prompt": prompt, "caption": caption, "mock": mock, "model": model_used,
     }
     RECORDS_DIR.mkdir(parents=True, exist_ok=True)
     (RECORDS_DIR / f"day_{n:04d}.json").write_text(json.dumps(record, indent=2))
@@ -161,7 +163,7 @@ def absorb(state: Dict, through: date, dry: bool, mock: bool) -> int:
     publish_frame(frame, out)
     write_index(state)
     save_state(state)
-    log(f"Day {n} made ({span}{', mock image' if mock else ''}). {caption}")
+    log(f"Day {n} made ({span}{', ' + model_used if model_used else ''}). {caption}")
     return 0
 
 
